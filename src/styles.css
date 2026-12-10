@@ -1,0 +1,40 @@
+:root{--bg:#0b1110;--card:#121b19;--card2:#17231f;--line:#223330;--text:#e8f1ee;--muted:#8aa39b;--accent:#34d399;--grid:#1e2d2a;--axis:#7e988f;--up:#34d399;--down:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#12332b 0,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Sinhala",sans-serif;min-height:100vh}
+.app{max-width:1180px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--accent)}.logo{margin-right:4px}
+h2{margin:0;font-size:17px}.muted{color:var(--muted);margin:2px 0 0;font-size:13.5px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.card-head{display:flex;justify-content:space-between;margin-bottom:14px}
+.controls{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:6px}
+label{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+select,input[type=date]{background:#0e1614;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;min-width:190px;color-scheme:dark}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dates{display:flex;gap:8px;align-items:center;color:var(--muted)}.dates input{min-width:0}
+.seg{display:inline-flex;background:#0e1614;border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:7px;font:inherit;font-size:13.5px;cursor:pointer;transition:.15s}
+.seg button:hover{color:var(--text)}.seg button.on{background:var(--accent);color:#04251a;font-weight:600}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent)}.btn:disabled{opacity:.6;cursor:default}
+.chart{margin:0 -8px}
+.empty{padding:70px 0;text-align:center;color:var(--muted)}
+.error{border-color:#7f1d1d;background:#2a1212}.error pre{white-space:pre-wrap;font-size:12px;color:#fca5a5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.kpi{background:#0e1614;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi-value{font-size:22px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.kpi-sub{font-size:12.5px;color:var(--muted)}.kpi-sub.up{color:var(--up)}.kpi-sub.down{color:var(--down)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tbl-wrap{overflow-x:auto;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 14px;white-space:nowrap;text-align:left}
+th{position:sticky;top:0;background:#0e1614;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+tr:not(:last-child) td{border-bottom:1px solid var(--line)}tbody tr:hover{background:rgba(52,211,153,.05)}
+.r{text-align:right;font-variant-numeric:tabular-nums}.strong{font-weight:600}
+.bar{display:inline-block;width:70px;height:6px;background:#0e1614;border-radius:3px;margin-right:8px;vertical-align:middle;overflow:hidden;border:1px solid var(--line)}
+.bar span{display:block;height:100%;background:var(--accent)}
+.tip{background:#0b1210;border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px}
+.tip-h{color:var(--muted);margin-bottom:4px}.tip-r{display:flex;align-items:center;gap:4px}.tip-r b{margin-left:auto;padding-left:18px}
+@media(max-width:640px){.top{flex-direction:column;align-items:flex-start}select{min-width:0;width:100%}.ctl{width:100%}}

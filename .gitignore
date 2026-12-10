@@ -1,0 +1,5 @@
+node_modules
+dist
+src/credentials.json
+*.json.key
+.env*
