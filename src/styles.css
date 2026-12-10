@@ -38,3 +38,12 @@ tr:not(:last-child) td{border-bottom:1px solid var(--line)}tbody tr:hover{backgr
 .tip{background:#0b1210;border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px}
 .tip-h{color:var(--muted);margin-bottom:4px}.tip-r{display:flex;align-items:center;gap:4px}.tip-r b{margin-left:auto;padding-left:18px}
 @media(max-width:640px){.top{flex-direction:column;align-items:flex-start}select{min-width:0;width:100%}.ctl{width:100%}}
+
+.row{display:flex;gap:8px}
+.lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lock-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.lock-card h1{font-size:24px}.lock-logo{font-size:44px}
+.lock-card input[type=password]{background:#0e1614;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit}
+.check{display:flex;gap:8px;align-items:center;justify-content:center;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+.lock-err{color:#fca5a5;font-size:13.5px}
+.btn.primary{background:var(--accent);color:#04251a;font-weight:600;border-color:var(--accent)}

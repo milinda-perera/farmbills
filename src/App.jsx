@@ -42,11 +42,26 @@ export default function App() {
   const [custom, setCustom] = useState({ from: '', to: todayISO() })
   const [bucketSel, setBucketSel] = useState('bill')
 
-  const refresh = useCallback(async () => {
+  const [pass, setPass] = useState(() => localStorage.getItem('fb_pass') || sessionStorage.getItem('fb_pass') || '')
+  const [locked, setLocked] = useState(!pass)
+
+  const unlock = useCallback(async (p, remember) => {
     setLoading(true); setError(null)
-    try { setData(await loadData()) } catch (e) { setError(e.message) } finally { setLoading(false) }
+    try {
+      setData(await loadData(p))
+      sessionStorage.setItem('fb_pass', p)
+      if (remember) localStorage.setItem('fb_pass', p)
+      setPass(p); setLocked(false)
+    } catch (e) {
+      if (e.message === 'WRONG_PASSPHRASE') {
+        localStorage.removeItem('fb_pass'); sessionStorage.removeItem('fb_pass')
+        setLocked(true); setError('Wrong passphrase.')
+      } else { setError(e.message) }
+    } finally { setLoading(false) }
   }, [])
-  useEffect(() => { refresh() }, [refresh])
+  const refresh = useCallback(() => unlock(pass, !!localStorage.getItem('fb_pass')), [unlock, pass])
+  const lock = () => { localStorage.removeItem('fb_pass'); sessionStorage.removeItem('fb_pass'); setPass(''); setData(null); setLocked(true) }
+  useEffect(() => { if (pass) unlock(pass, !!localStorage.getItem('fb_pass')) }, []) // eslint-disable-line
 
   const vegName = (id) => data?.vegetables.find((v) => v.id === id)?.name ?? `#${id}`
   const baseRows = useMemo(() => (data ? data.rows.filter((r) => veg === 'all' || r.vegeId === veg) : []), [data, veg])
@@ -74,14 +89,16 @@ export default function App() {
   const hasData = rows.length > 0 && stats.some((x) => x.st.bills)
   const tickFmt = (v) => (m.money ? fmt(v) : fmt(v))
 
+  if (locked) return <Unlock onSubmit={unlock} loading={loading} error={error} />
+
   return (
     <div className="app">
       <header className="top">
         <div>
           <h1><span className="logo">🥕</span> Farm Bills <em>Analytics</em></h1>
-          <p className="muted">{data ? `${data.rows.length} bill lines · ${data.vegetables.length} vegetables` : 'Connecting to Google Sheets…'}</p>
+          <p className="muted">{data ? `${data.rows.length} bill lines · ${data.vegetables.length} vegetables · sheet synced ${new Date(data.updated).toLocaleString('en-GB')}` : 'Loading…'}</p>
         </div>
-        <button className="btn" onClick={refresh} disabled={loading}>{loading ? 'Loading…' : '↻ Refresh data'}</button>
+        <div className="row"><button className="btn" onClick={refresh} disabled={loading}>{loading ? 'Loading…' : '↻ Reload'}</button><button className="btn" onClick={lock}>🔒 Lock</button></div>
       </header>
 
       {error && <div className="card error"><b>Couldn't load the sheet.</b><pre>{error}</pre></div>}
@@ -247,6 +264,24 @@ function Tip({ active, payload, label, metric, raw }) {
       {payload.map((p) => (
         <div key={p.dataKey} className="tip-r"><i className="dot" style={{ background: p.color }} />{p.name}<b>{p.value == null ? '—' : fmtv(p.value)}</b></div>
       ))}
+    </div>
+  )
+}
+
+function Unlock({ onSubmit, loading, error }) {
+  const [p, setP] = useState('')
+  const [remember, setRemember] = useState(true)
+  return (
+    <div className="lock">
+      <form className="card lock-card" onSubmit={(e) => { e.preventDefault(); if (p) onSubmit(p, remember) }}>
+        <div className="lock-logo">🥕</div>
+        <h1>Farm Bills <em>Analytics</em></h1>
+        <p className="muted">Enter the passphrase to unlock your data.</p>
+        <input type="password" autoFocus placeholder="Passphrase" value={p} onChange={(e) => setP(e.target.value)} />
+        <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device</label>
+        {error && <div className="lock-err">{error}</div>}
+        <button className="btn primary" disabled={loading || !p}>{loading ? 'Decrypting…' : 'Unlock'}</button>
+      </form>
     </div>
   )
 }

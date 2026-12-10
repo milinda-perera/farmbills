@@ -1,5 +1,6 @@
 node_modules
 dist
+credentials.json
 src/credentials.json
-*.json.key
+public/data.enc.json
 .env*
