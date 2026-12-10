@@ -34,7 +34,7 @@ function Kpi({ label, value, sub, tone }) {
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [veg, setVeg] = useState('all')
   const [metric, setMetric] = useState('price')
   const [size, setSize] = useState('all')
