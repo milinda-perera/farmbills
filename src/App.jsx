@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import {
   ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts'
-import { loadData } from './sheets'
+import { loadData, loadLive } from './sheets'
 import {
   PRESETS, METRICS, SIZES, SERIES_META, getRange, buildChart, buildBillChart, billTable, statsFor, tableRows, todayISO,
 } from './analytics'
@@ -43,12 +43,14 @@ export default function App() {
   const [bucketSel, setBucketSel] = useState('bill')
 
   const [pass, setPass] = useState(() => localStorage.getItem('fb_pass') || sessionStorage.getItem('fb_pass') || '')
+  const [live, setLive] = useState(false)
   const [locked, setLocked] = useState(!pass)
 
   const unlock = useCallback(async (p, remember) => {
     setLoading(true); setError(null)
     try {
-      setData(await loadData(p))
+      setData(await loadData(p)); setLive(false)
+      loadLive().then((d) => { setData(d); setLive(true) }).catch(() => {}) // fall back to snapshot if Google is unreachable
       sessionStorage.setItem('fb_pass', p)
       if (remember) localStorage.setItem('fb_pass', p)
       setPass(p); setLocked(false)
@@ -59,7 +61,12 @@ export default function App() {
       } else { setError(e.message) }
     } finally { setLoading(false) }
   }, [])
-  const refresh = useCallback(() => unlock(pass, !!localStorage.getItem('fb_pass')), [unlock, pass])
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    try { setData(await loadLive()); setLive(true); setError(null) }
+    catch { await unlock(pass, !!localStorage.getItem('fb_pass')) } // vault not open yet / Google unreachable
+    finally { setLoading(false) }
+  }, [unlock, pass])
   const lock = () => { localStorage.removeItem('fb_pass'); sessionStorage.removeItem('fb_pass'); setPass(''); setData(null); setLocked(true) }
   useEffect(() => { if (pass) unlock(pass, !!localStorage.getItem('fb_pass')) }, []) // eslint-disable-line
 
@@ -96,7 +103,7 @@ export default function App() {
       <header className="top">
         <div>
           <h1><span className="logo">🥕</span> Farm Bills <em>Analytics</em></h1>
-          <p className="muted">{data ? `${data.rows.length} bill lines · ${data.vegetables.length} vegetables · sheet synced ${new Date(data.updated).toLocaleString('en-GB')}` : 'Loading…'}</p>
+          <p className="muted">{data ? `${data.rows.length} bill lines · ${data.vegetables.length} vegetables · ${live ? 'live from sheet' : 'saved snapshot'} · ${new Date(data.updated).toLocaleString('en-GB')}` : 'Loading…'}</p>
         </div>
         <div className="row"><button className="btn" onClick={refresh} disabled={loading}>{loading ? 'Loading…' : '↻ Reload'}</button><button className="btn" onClick={lock}>🔒 Lock</button></div>
       </header>

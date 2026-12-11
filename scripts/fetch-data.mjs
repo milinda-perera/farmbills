@@ -29,6 +29,8 @@ if (!res.ok) throw new Error('Sheets API error: ' + res.status)
 const [bills, vege] = (await res.json()).valueRanges.map((r) => r.values || [])
 
 const data = { ...parseSheets(bills, vege), updated: new Date().toISOString() }
+// The vault holds a snapshot (instant first paint / fallback) plus the read-only key so the page can reload live.
+const vault = { snapshot: data, sa: { client_email: k.client_email, private_key: k.private_key, token_uri: k.token_uri }, sheetId: SHEET_ID }
 fs.mkdirSync('public', { recursive: true })
-fs.writeFileSync('public/data.enc.json', JSON.stringify(await encryptJSON(data, pass)))
+fs.writeFileSync('public/data.enc.json', JSON.stringify(await encryptJSON(vault, pass)))
 console.log(`Encrypted ${data.rows.length} bill lines, ${data.vegetables.length} vegetables -> public/data.enc.json`)
